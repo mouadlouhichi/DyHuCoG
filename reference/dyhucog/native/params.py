@@ -1,0 +1,6 @@
+"""Standalone model settings and fingerprints of published split files."""
+
+PREFERENCE_LAMBDA = 0.20
+ATTENTION_USERS = 4000
+SEED = 20261124
+SPLIT_HASHES = {'ml10m': ('54aa17c3ba7901e890cf5ba0895f92cacf667b77c4a66bfe019a570a21af41d5', '0f2b6f87b87a4af2c3c99fad62b260c7d7a20ef21a1b7bd0ea027760fb4aceb4', 'ac083f426a699e99173f1d343df35a3ac0f77f6f35ee2dd05a2ea5a9289a1a7e'), 'amazon': ('1edd2a596f6990d251e0872dd3217f74ee9ecdfd1636fba516e40c8d892b99be', '02d479710d69b8d2c09594889b73f91515efd8cae72d7c641cc0985f1ec8b344', '8d6166faec027053cf1b086145d5b32a9d755d07a420e91fe4df19be47e37e84')}

@@ -1,0 +1,10 @@
+{
+  "source_revision": "d3783b2370e8a77d65ca0257585ebce56c3a7c20",
+  "git_blobs": {
+    "data.py": "566a454e17569f3a931d61788679619c0d56f83a",
+    "models.py": "3071a9ef9dd31fd382f7e5f9bd8a053342bd4412",
+    "graph.py": "3d312d0f04aac479fa55f6f0ccc7d804fc1c9447",
+    "metapath.py": "4f17de2c2971ed59b1f3d49ccd9c8c3a9ba79a5b"
+  },
+  "scope": "Exact unmodified source files, copied into a local package; comparison adapters rather than official upstream parity."
+}
