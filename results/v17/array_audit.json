@@ -1,0 +1,36 @@
+{
+  "locked_slates_sha256": "4d8d6e23f20fc1f6ee6b26d0519ecb3bb9c27b0094eebd52aae9f9f6febdf5e9",
+  "paired_ndcg_sha256": "e77c0ed3479ad85a673283844899b5f1ca280d62580b47d5336bc4ca13f4456e",
+  "locked_slates_matches_original_lock": true,
+  "paired_ndcg_sha_scope": "computed from uploaded archive; not independently pre-recorded",
+  "verified_methods": 72,
+  "users": 6034,
+  "max_mean_error": 0.0,
+  "contrasts": {
+    "uniform": {
+      "mean": 0.0034784150809718966,
+      "ci95": [
+        0.0024343121302793673,
+        0.004522518031664426
+      ],
+      "paired_t_p": 7.071400444310448e-11
+    },
+    "matched_tuned_banzhaf": {
+      "mean": 0.0021574567948538033,
+      "ci95": [
+        0.001201953480641177,
+        0.0031129601090664296
+      ],
+      "paired_t_p": 9.753231518841065e-06
+    },
+    "transfer_banzhaf": {
+      "mean": 0.0021574567948538033,
+      "ci95": [
+        0.001201953480641177,
+        0.0031129601090664296
+      ],
+      "paired_t_p": 9.753231518841065e-06
+    }
+  },
+  "scope": "Historical V17 validation array verification; not fresh training, independent seeds or test evaluation. Arrays retained separately; no per-user data published."
+}

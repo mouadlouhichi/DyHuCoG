@@ -60,7 +60,7 @@ python replications/run_r80.py --data /data/ihgcl-ml1m \
   --clean-archive /archive/v17 --out /runs/r80
 ```
 
-Eight-hour default per-invocation CPU budget; actual time depends on hardware/checkpoint reuse. The recovered V17 policy, metadata, original replay report and replication summaries are in `results/v17/`; the policy matches all 60 source hashes. R56 can use the recovered policy/report directly. R80 additionally requires the original `locked_slates.npz` and `paired_ndcg.npz` alongside the recovered metadata; original V4 checkpoints remain necessary for a new historical replay. R80 checks their identity. R56 uses split 20263121, R80 split 20264211. Both are validation replications, not test or native-training evidence.
+Eight-hour default per-invocation CPU budget; actual time depends on hardware/checkpoint reuse. The recovered V17 policy, metadata, original replay report and replication summaries are in `results/v17/`; the policy matches all 60 source hashes. R56 can use the recovered policy/report directly. Both original V17 arrays have been recovered and checked (72/72 NDCG means match exactly; see `results/v17/array_audit.json`). The arrays are retained separately to avoid distributing user-level records and keep the repository small. Extract the two files to a local directory, verify with `python replications/verify_v17_arrays.py /path/to/arrays`, then copy them alongside the recovered metadata in a local archive before running R80; original V4 checkpoints remain necessary for a new historical replay. R80 checks their identity. R56 uses split 20263121, R80 split 20264211. Both are validation replications, not test or native-training evidence.
 
 ## Results and provenance
 
