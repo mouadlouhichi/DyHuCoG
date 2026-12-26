@@ -1,0 +1,7 @@
+tensorflow[and-cuda]==2.18.0
+numpy==1.26.4
+scipy==1.15.3
+psutil==7.0.0
+threadpoolctl==3.6.0
+libarchive-c==5.3
+pandas==2.2.3

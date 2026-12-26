@@ -1,0 +1,170 @@
+{
+ "source": "https://github.com/mouadlouhichi/DyHuCoG, commit 051b4dcb00c2136da629fc17f557e11c9c1e5672",
+ "split": "Amazon-Book validation partition (HCCF-supplied 70/10/20)",
+ "seed": 2024,
+ "official_test_evaluated": false,
+ "files": {
+  "stage_c_v2_amazon_tuning.json": "a1fde415639511f317e338b3021f3ede16b2ce4d7f91c25ce51612c26ac8f6e0",
+  "stage_c_v2_amazon_validation120.json": "31919794650cb6916907f290218a34b218e5c7d4ede0f7b320ae70ee3ff82d62"
+ },
+ "stages": {
+  "tuning_40_epochs": {
+   "shapley": {
+    "ndcg": 0.018607188887966867,
+    "recall": 0.03274019249339675,
+    "coverage": 0.18439351679284327,
+    "diversity": 0.9689848380831992,
+    "validation_trials": 4
+   },
+   "uniform": {
+    "ndcg": 0.020462314062160307,
+    "recall": 0.03627163001219304,
+    "coverage": 0.17414943252657422,
+    "diversity": 0.9657918355634102,
+    "validation_trials": 4
+   },
+   "shuffled_shapley": {
+    "ndcg": 0.0193338044363649,
+    "recall": 0.03392888807314931,
+    "coverage": 0.1653963316666881,
+    "diversity": 0.9673433277905056,
+    "validation_trials": 0
+   },
+   "banzhaf": {
+    "ndcg": 0.018371838333825545,
+    "recall": 0.03255880745687286,
+    "coverage": 0.18727265716378966,
+    "diversity": 0.9684280099784258,
+    "validation_trials": 0
+   },
+   "frozen_shapley": {
+    "ndcg": 0.018446940289377302,
+    "recall": 0.032443039407750104,
+    "coverage": 0.18403362424647499,
+    "diversity": 0.9690937022214822,
+    "validation_trials": 0
+   },
+   "baseline_mf": {
+    "ndcg": 0.022083093592360575,
+    "recall": 0.038323308933989816,
+    "coverage": 0.10647678050410662,
+    "diversity": 0.9482399128214271,
+    "validation_trials": 4
+   },
+   "baseline_ncf": {
+    "ndcg": 0.00856560263135968,
+    "recall": 0.014421732761230436,
+    "coverage": 0.07190138944229509,
+    "diversity": 0.9566177875130906,
+    "validation_trials": 4
+   },
+   "baseline_lightgcn": {
+    "ndcg": 0.01894700095481548,
+    "recall": 0.032638215835758856,
+    "coverage": 0.017056336036811868,
+    "diversity": 0.9392896413754328,
+    "validation_trials": 4
+   },
+   "baseline_sgl": {
+    "ndcg": 0.022703774425386986,
+    "recall": 0.03900601477508484,
+    "coverage": 0.02435701340599735,
+    "diversity": 0.938520312814904,
+    "validation_trials": 4
+   },
+   "baseline_simgcl": {
+    "ndcg": 0.02560049777069292,
+    "recall": 0.04395626799679074,
+    "coverage": 0.023650081618488195,
+    "diversity": 0.9389066324320707,
+    "validation_trials": 4
+   },
+   "baseline_lightgcl": {
+    "ndcg": 0.021948351808893124,
+    "recall": 0.037924208529103755,
+    "coverage": 0.022313337874834513,
+    "diversity": 0.938486069195827,
+    "validation_trials": 4
+   },
+   "baseline_hpcf": {
+    "ndcg": 0.02728642112778085,
+    "recall": 0.04744476558538411,
+    "coverage": 0.1332373619876351,
+    "diversity": 0.9508445326395331,
+    "validation_trials": 4
+   },
+   "baseline_recdcl": {
+    "ndcg": 0.02032483884072355,
+    "recall": 0.034809098324682916,
+    "coverage": 0.01881723885297104,
+    "diversity": 0.9396724988494056,
+    "validation_trials": 4
+   },
+   "baseline_hccf": {
+    "ndcg": 0.026749578192164464,
+    "recall": 0.04525906691664327,
+    "coverage": 0.17705427950797548,
+    "diversity": 0.9549142285414214,
+    "validation_trials": 4
+   }
+  },
+  "selected_120_epochs": {
+   "shapley": {
+    "ndcg": 0.026182835755358257,
+    "recall": 0.04578292364885658,
+    "coverage": 0.30304237734733486,
+    "diversity": 0.961665004069277,
+    "validation_trials": 1
+   },
+   "uniform": {
+    "ndcg": 0.02830075834347018,
+    "recall": 0.049026245630495374,
+    "coverage": 0.2808961324404571,
+    "diversity": 0.958608487385192,
+    "validation_trials": 1
+   },
+   "shuffled_shapley": {
+    "ndcg": 0.02738804147752058,
+    "recall": 0.047671888133675164,
+    "coverage": 0.26732304212028124,
+    "diversity": 0.9585324613857297,
+    "validation_trials": 0
+   },
+   "banzhaf": {
+    "ndcg": 0.02628514563767168,
+    "recall": 0.04562572682689745,
+    "coverage": 0.30602434416010077,
+    "diversity": 0.9611023209555566,
+    "validation_trials": 0
+   },
+   "frozen_shapley": {
+    "ndcg": 0.025862707112640253,
+    "recall": 0.044875142477716505,
+    "coverage": 0.3019369930977751,
+    "diversity": 0.961646623447743,
+    "validation_trials": 0
+   },
+   "baseline_lightgcn": {
+    "ndcg": 0.025844296124441283,
+    "recall": 0.044428745161538705,
+    "coverage": 0.048868266474723976,
+    "diversity": 0.9439656947098933,
+    "validation_trials": 1
+   },
+   "baseline_hccf": {
+    "ndcg": 0.02872489318565581,
+    "recall": 0.04759954846202127,
+    "coverage": 0.30054883613321165,
+    "diversity": 0.9614113534887079,
+    "validation_trials": 1
+   },
+   "baseline_hpcf": {
+    "ndcg": 0.030348088262444263,
+    "recall": 0.052536903543266754,
+    "coverage": 0.1909487024588373,
+    "diversity": 0.9522910543777141,
+    "validation_trials": 1
+   }
+  }
+ }
+}

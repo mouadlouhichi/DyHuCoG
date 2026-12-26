@@ -1,0 +1,49 @@
+{
+  "native_lr": 0.001,
+  "baselines": {
+    "mf": {
+      "learning_rate": 0.003,
+      "regularization": 0.001
+    },
+    "ncf": {
+      "learning_rate": 0.003,
+      "regularization": 0.0001
+    },
+    "lightgcn": {
+      "learning_rate": 0.003,
+      "regularization": 0.001
+    },
+    "sgl": {
+      "learning_rate": 0.003,
+      "regularization": 0.0001,
+      "contrast_weight": 0.01
+    },
+    "simgcl": {
+      "learning_rate": 0.003,
+      "regularization": 0.0001,
+      "contrast_weight": 0.01
+    },
+    "lightgcl": {
+      "learning_rate": 0.003,
+      "regularization": 0.0001,
+      "contrast_weight": 0.01
+    },
+    "hpcf": {
+      "learning_rate": 0.002,
+      "regularization": 0.001
+    },
+    "recdcl": {
+      "learning_rate": 0.003,
+      "regularization": 0.0001,
+      "contrast_weight": 0.01
+    },
+    "hccf": {
+      "learning_rate": 0.003,
+      "regularization": 0.0001,
+      "contrast_weight": 0.01
+    }
+  },
+  "tuning_seed": 2024,
+  "tuning_epochs": 40,
+  "selection": "validation NDCG@20; uniform chooses shared native LR"
+}

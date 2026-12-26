@@ -1,0 +1,379 @@
+{
+  "mode": "diagnostic",
+  "metric_split": "validation",
+  "seed_metrics": [
+    {
+      "shapley": {
+        "recall": 0.03340294134171614,
+        "ndcg": 0.018949574364804003,
+        "coverage": 0.21746507114304445,
+        "diversity": 0.9701405159549692,
+        "contextual_relevance": 0.5089294160460202,
+        "cold_user": 0.00990881426863821,
+        "cold_item": 0.001066994348526234
+      },
+      "uniform": {
+        "recall": 0.036812461413832924,
+        "ndcg": 0.02077823769195615,
+        "coverage": 0.2071695736558656,
+        "diversity": 0.9677497289418311,
+        "contextual_relevance": 0.4522363674357412,
+        "cold_user": 0.013639305540626402,
+        "cold_item": 0.00578700002637278
+      },
+      "baseline_mf": {
+        "recall": 0.038323308933989816,
+        "ndcg": 0.02208313384922966,
+        "coverage": 0.10647678050410662,
+        "diversity": 0.9482399465837996,
+        "contextual_relevance": 0.16023669967943518,
+        "cold_user": 0.013309540016812187,
+        "cold_item": 0.0005439049599753944
+      },
+      "baseline_ncf": {
+        "recall": 0.014571783913628544,
+        "ndcg": 0.008473812353421121,
+        "coverage": 0.061374532461022355,
+        "diversity": 0.9574690004120125,
+        "contextual_relevance": 0.11139731395790971,
+        "cold_user": 0.010349126532046823,
+        "cold_item": 0.0
+      },
+      "baseline_lightgcn": {
+        "recall": 0.032638215835758856,
+        "ndcg": 0.01894700095481548,
+        "coverage": 0.017056336036811868,
+        "diversity": 0.9392896413754328,
+        "contextual_relevance": 0.09729422558004223,
+        "cold_user": 0.021144933824085128,
+        "cold_item": 0.0010174048654859812
+      },
+      "baseline_sgl": {
+        "recall": 0.039001613816623794,
+        "ndcg": 0.022701211075565553,
+        "coverage": 0.024344160100769913,
+        "diversity": 0.9385201329163945,
+        "contextual_relevance": 0.11865993583893175,
+        "cold_user": 0.02227973452921402,
+        "cold_item": 0.0010174048654859812
+      },
+      "baseline_simgcl": {
+        "recall": 0.043961144575599874,
+        "ndcg": 0.025593519077649212,
+        "coverage": 0.023637228313260754,
+        "diversity": 0.9389066871641083,
+        "contextual_relevance": 0.12291646074786959,
+        "cold_user": 0.02782708678323513,
+        "cold_item": 0.0009468639656524994
+      },
+      "baseline_lightgcl": {
+        "recall": 0.03793060684563558,
+        "ndcg": 0.02195045076851013,
+        "coverage": 0.022313337874834513,
+        "diversity": 0.9384852538969497,
+        "contextual_relevance": 0.11858523033627277,
+        "cold_user": 0.022937045957746913,
+        "cold_item": 0.0014232823023250126
+      },
+      "baseline_hpcf": {
+        "recall": 0.04641124914368858,
+        "ndcg": 0.026932683677578523,
+        "coverage": 0.13143789925579363,
+        "diversity": 0.9516648099850504,
+        "contextual_relevance": 0.18451637680216987,
+        "cold_user": 0.024353587592833528,
+        "cold_item": 0.0008941509652534638
+      },
+      "baseline_recdcl": {
+        "recall": 0.03480947986734311,
+        "ndcg": 0.020328436952071986,
+        "coverage": 0.018804385547743604,
+        "diversity": 0.9396700545505982,
+        "contextual_relevance": 0.10696249039481275,
+        "cold_user": 0.02419676786156717,
+        "cold_item": 0.0014587118048132494
+      },
+      "baseline_hccf": {
+        "recall": 0.04523204373650318,
+        "ndcg": 0.02674299361716031,
+        "coverage": 0.1770285728975206,
+        "diversity": 0.9549136594276189,
+        "contextual_relevance": 0.21539164770228933,
+        "cold_user": 0.018573103729591613,
+        "cold_item": 0.0
+      }
+    }
+  ],
+  "complete": true,
+  "statistical_rule": "Two-sided paired t on seed means (primary); paired t and signed-rank on per-user seed-averaged differences (secondary); Holm per metric and analysis family. No post-hoc test switching. Zero-variance nonzero differences have no defined t statistic. Five-seed exact sign-flip sensitivity has minimum two-sided p=0.0625.",
+  "historical_article": {
+    "scope": "original article; not a result of this locked evaluation or directly comparable",
+    "ml1m": {
+      "ndcg20": 0.2775,
+      "recall20": 0.2362
+    },
+    "amazon": {
+      "ndcg20": 0.0306,
+      "recall20": 0.0417
+    }
+  },
+  "frozen_sha256": "bbb0a4607d779522c5f338934dc553b1312a1fa5b0d2d5eacb457560de7cbbb8",
+  "diagnostic_review": {
+    "native_shapley_minus_uniform": -0.0018286633271521469,
+    "baseline_flags": [
+      {
+        "method": "baseline_mf",
+        "validation_ndcg": 0.02208313384922966,
+        "ratio_to_mf": 1.0,
+        "ratio_to_hpcf": 0.8199381136167238,
+        "panel_epoch2": 0.0008349022114632295,
+        "panel_epoch20": 0.013739022736736056,
+        "panel_epoch40": 0.022055353229287686,
+        "panel_gain_20_to_40": 0.00831633049255163,
+        "review_required": false
+      },
+      {
+        "method": "baseline_ncf",
+        "validation_ndcg": 0.008473812353421121,
+        "ratio_to_mf": 0.3837232709485533,
+        "ratio_to_hpcf": 0.31462933493239575,
+        "panel_epoch2": 0.003542446521252889,
+        "panel_epoch20": 0.0051647924767635155,
+        "panel_epoch40": 0.007974767403395483,
+        "panel_gain_20_to_40": 0.002809974926631967,
+        "review_required": true
+      },
+      {
+        "method": "baseline_lightgcn",
+        "validation_ndcg": 0.01894700095481548,
+        "ratio_to_mf": 0.8579851521153742,
+        "ratio_to_hpcf": 0.7034947271366376,
+        "panel_epoch2": 0.00017163039414026674,
+        "panel_epoch20": 0.01557124535766239,
+        "panel_epoch40": 0.020273554686862254,
+        "panel_gain_20_to_40": 0.0047023093291998636,
+        "review_required": false
+      },
+      {
+        "method": "baseline_sgl",
+        "validation_ndcg": 0.022701211075565553,
+        "ratio_to_mf": 1.0279886555303135,
+        "ratio_to_hpcf": 0.8428870790349172,
+        "panel_epoch2": 0.00014725959759182117,
+        "panel_epoch20": 0.019138543163214738,
+        "panel_epoch40": 0.023083364050902406,
+        "panel_gain_20_to_40": 0.003944820887687668,
+        "review_required": false
+      },
+      {
+        "method": "baseline_simgcl",
+        "validation_ndcg": 0.025593519077649212,
+        "ratio_to_mf": 1.158962276476987,
+        "ratio_to_hpcf": 0.9502773427274844,
+        "panel_epoch2": 0.008331938721458014,
+        "panel_epoch20": 0.02103527231958774,
+        "panel_epoch40": 0.025309755770110853,
+        "panel_gain_20_to_40": 0.004274483450523114,
+        "review_required": false
+      },
+      {
+        "method": "baseline_lightgcl",
+        "validation_ndcg": 0.02195045076851013,
+        "ratio_to_mf": 0.9939916552774887,
+        "ratio_to_hpcf": 0.8150116427789889,
+        "panel_epoch2": 0.00017115737814544992,
+        "panel_epoch20": 0.019024512473079944,
+        "panel_epoch40": 0.022516575678237758,
+        "panel_gain_20_to_40": 0.0034920632051578145,
+        "review_required": false
+      },
+      {
+        "method": "baseline_hpcf",
+        "validation_ndcg": 0.026932683677578523,
+        "ratio_to_mf": 1.2196042401164016,
+        "ratio_to_hpcf": 1.0,
+        "panel_epoch2": 0.004340421995047085,
+        "panel_epoch20": 0.02144669703279162,
+        "panel_epoch40": 0.025315190978802294,
+        "panel_gain_20_to_40": 0.003868493946010673,
+        "review_required": false
+      },
+      {
+        "method": "baseline_recdcl",
+        "validation_ndcg": 0.020328436952071986,
+        "ratio_to_mf": 0.9205413095289061,
+        "ratio_to_hpcf": 0.7547869048413999,
+        "panel_epoch2": 0.0004029791053320581,
+        "panel_epoch20": 0.017411512377757517,
+        "panel_epoch40": 0.021292772343410333,
+        "panel_gain_20_to_40": 0.003881259965652816,
+        "review_required": false
+      },
+      {
+        "method": "baseline_hccf",
+        "validation_ndcg": 0.02674299361716031,
+        "ratio_to_mf": 1.2110144239375338,
+        "ratio_to_hpcf": 0.9929568823259848,
+        "panel_epoch2": 0.002264320142044522,
+        "panel_epoch20": 0.026383418718715794,
+        "panel_epoch40": 0.028285474273844403,
+        "panel_gain_20_to_40": 0.0019020555551286095,
+        "review_required": false
+      }
+    ],
+    "note": "Engineering triage only; inspect selected and all trial curves at epochs 2,10,20,40. No exclusion or test-dependent selection."
+  },
+  "effective_weighting": [
+    {
+      "seed": 2024,
+      "method": "shapley",
+      "eligible_edges": 2240150,
+      "total_edges": 2240156,
+      "credited_edges": 2240150,
+      "ever_nonuniform_edges": 2240149,
+      "final_nonuniform_edges": 1991670,
+      "credited_fraction_eligible": 1.0,
+      "eligible_fraction_all": 0.9999973216151018,
+      "ever_nonuniform_fraction_all": 0.9999968752176188,
+      "pairs": 8152645,
+      "weighted_pairs": 7014541,
+      "weighted_pair_fraction": 0.8604006429815109
+    },
+    {
+      "seed": 2024,
+      "method": "uniform",
+      "eligible_edges": 2240150,
+      "total_edges": 2240156,
+      "credited_edges": 2240150,
+      "ever_nonuniform_edges": 0,
+      "final_nonuniform_edges": 0,
+      "credited_fraction_eligible": 1.0,
+      "eligible_fraction_all": 0.9999973216151018,
+      "ever_nonuniform_fraction_all": 0.0,
+      "pairs": 8152645,
+      "weighted_pairs": 0,
+      "weighted_pair_fraction": 0.0
+    }
+  ],
+  "monte_carlo": {
+    "points": [
+      {
+        "permutations": 10,
+        "mse": 0.0002224148422248726,
+        "sd": 0.00027220934238918133,
+        "n": 128
+      },
+      {
+        "permutations": 25,
+        "mse": 7.865021778951475e-05,
+        "sd": 0.00012098318355486477,
+        "n": 128
+      },
+      {
+        "permutations": 50,
+        "mse": 3.878534802593853e-05,
+        "sd": 3.515098407951529e-05,
+        "n": 128
+      },
+      {
+        "permutations": 100,
+        "mse": 2.1165035825966107e-05,
+        "sd": 1.940669907810995e-05,
+        "n": 128
+      },
+      {
+        "permutations": 200,
+        "mse": 1.142401356362424e-05,
+        "sd": 1.2891506165676714e-05,
+        "n": 128
+      }
+    ],
+    "observed_log_log_slope": -0.9861417645490071,
+    "theoretical_mse_slope": -1.0,
+    "zero_mse_budgets": 0
+  },
+  "weight_stability": {
+    "within_refresh": {
+      "spearman": {
+        "n": 256,
+        "mean": 0.7213578139976322,
+        "sd": 0.18071984543673283,
+        "min": -0.08633093525179857,
+        "p25": 0.652950514082661,
+        "median": 0.7705654354765161,
+        "p75": 0.8287381537381538,
+        "max": 0.9761904761904763
+      },
+      "jaccard": {
+        "n": 256,
+        "mean": 0.509629925315013,
+        "sd": 0.28308801984228815,
+        "min": 0.0,
+        "p25": 0.3333333333333333,
+        "median": 0.5,
+        "p75": 0.6710526315789473,
+        "max": 1.0
+      },
+      "rms": {
+        "n": 256,
+        "mean": 0.19913528151212184,
+        "sd": 0.060685263382550765,
+        "min": 0.0568605240190957,
+        "p25": 0.1547453873513766,
+        "median": 0.20379242149707577,
+        "p75": 0.23938577131648717,
+        "max": 0.3808895968549901
+      },
+      "active_fraction": {
+        "n": 256,
+        "mean": 1.0,
+        "sd": 0.0,
+        "min": 1.0,
+        "p25": 1.0,
+        "median": 1.0,
+        "p75": 1.0,
+        "max": 1.0
+      },
+      "neutral_fraction_a": {
+        "n": 256,
+        "mean": 0.15366972197283152,
+        "sd": 0.044367927375353056,
+        "min": 0.017985611510791366,
+        "p25": 0.1299342105263158,
+        "median": 0.16666666666666666,
+        "p75": 0.18518518518518517,
+        "max": 0.2
+      },
+      "neutral_fraction_b": {
+        "n": 256,
+        "mean": 0.15366972197283152,
+        "sd": 0.044367927375353056,
+        "min": 0.017985611510791366,
+        "p25": 0.1299342105263158,
+        "median": 0.16666666666666666,
+        "p75": 0.18518518518518517,
+        "max": 0.2
+      }
+    },
+    "across_seed": {
+      "spearman": {
+        "n": 0
+      },
+      "jaccard": {
+        "n": 0
+      },
+      "rms": {
+        "n": 0
+      },
+      "active_fraction": {
+        "n": 0
+      },
+      "neutral_fraction_a": {
+        "n": 0
+      },
+      "neutral_fraction_b": {
+        "n": 0
+      }
+    }
+  }
+}

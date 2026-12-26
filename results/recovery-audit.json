@@ -1,0 +1,22 @@
+{
+  "amazon_diagnostic_hashes": {
+    "summary": "098250d4822719fb47263100cc2fa07d784040e6451116d49395105be368a4d6",
+    "declaration": "d1e5c40a8eea2aba9a09d2d498c7394da743b6a86c2762d6cf4812649200a697",
+    "frozen_config": "bbb0a4607d779522c5f338934dc553b1312a1fa5b0d2d5eacb457560de7cbbb8"
+  },
+  "original_l4_environment_sha256": "9c8994ee44b361ac43f372f5876944f61a75cfc8f563b81862d5aac09bd0601a",
+  "recovered_l4_environment_sha256": "a81e7c43087bfb316d8ed55eb424aa8f7c504dff00826734a1a3ae7fe69ff929",
+  "recovered_l4_status": "later environment; not original historical receipt",
+  "v17_policy_sha256": "6577aa937f1fb99d5abac3f148ca0c3f1a5d2e4272dfaf33cdd2be71990955c0",
+  "v17_source_hashes_verified": 60,
+  "v17_locked_slates_sha256": "4d8d6e23f20fc1f6ee6b26d0519ecb3bb9c27b0094eebd52aae9f9f6febdf5e9",
+  "missing_for_exact_v17_replay": [
+    "locked_slates.npz",
+    "paired_ndcg.npz",
+    "original V4 selected.pt checkpoint and V9 artifacts for rerunning original replay"
+  ],
+  "original_l4_environment_recovered": true,
+  "original_environment_recovery": "Exact SHA-256 match by canonical serialization of archived Modal hardware record",
+  "amazon_loss_fit_archive_verified": 30,
+  "amazon_final_execution_platform": "Modal L4 (archive modal_check hardware matches run declaration); Lightning receipts separate"
+}
