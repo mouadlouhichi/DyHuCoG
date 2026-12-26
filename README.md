@@ -1,70 +1,66 @@
-# DyHuCoG — thesis reproducibility
+# DyHuCoG
 
-Dynamic Hypergraph Cooperative Game for Preference-aware Recommendation. The implementations below preserve the experimental revisions used in the thesis; the training and list-construction protocols are separate.
+Dynamic Hypergraph Cooperative Game for Preference-aware Recommendation.
 
-## Run
+## Reproduce the thesis experiments
 
 ```bash
 git clone -b thesis-reproducibility https://github.com/mouadlouhichi/DyHuCoG.git
 cd DyHuCoG
 ```
 
-**Reference benchmark (MovieLens-1M / Amazon-Book).** Python 3.11, Modal CLI, A10. The launcher downloads and checks the original datasets/assignments. Use the same run ID at every stage.
+The repository contains the original implementations and aggregate results for three core studies:
+
+| Study | Dataset | Expected compute time |
+|---|---|---|
+| Controlled benchmark and ablations | ML-1M, Amazon-Book | A10 budget ceilings: 20 h, 40 h |
+| Five-seed Shapley loss weighting | ML-1M, Amazon-Book | Recorded fit + evaluation: ~2 h, ~6.6 h |
+| Frozen Shapley list construction | ML-1M validation | CPU: up to 8 h per invocation (budget) |
+
+### 1. Controlled benchmark
+
+Install Python 3.11 and the Modal CLI. Datasets and assignments are downloaded automatically.
 
 ```bash
-cd reference
 python -m pip install modal
-modal run scripts/stage_c_preflight_modal.py --dataset ml1m --stage baseline_check
-modal run scripts/stage_c_preflight_modal.py --dataset ml1m --stage preflight
-modal run scripts/stage_c_preflight_modal.py --dataset ml1m --stage diagnostic --output diagnostic.json
-modal run scripts/stage_c_preflight_modal.py --dataset ml1m --stage validation120 --output validation120.json
-# After reviewing validation and budget: supply hashes from the completed reports.
-modal run scripts/stage_c_preflight_modal.py --dataset ml1m --stage campaign \
-  --review "Approved validation" --diagnostic-sha "$DIAGNOSTIC_SHA" \
-  --validation-sha "$VALIDATION_SHA"
+python run.py reference --dataset ml1m
+# Review the validation and cost reports in runs/reference/, then:
+python run.py reference --dataset ml1m --review "Validation reviewed"
 ```
 
-Use `--dataset amazon` for Amazon-Book. Budget ceilings: 20 GPU-hours (ML-1M), 40 (Amazon); not a runtime guarantee. Other development screens have their original Python launchers in `reference/scripts/`.
+Use `--dataset amazon` for Amazon-Book. Repeat a command with the same run ID to resume.
 
-**Independent loss weighting.** Run each snapshot in its own environment (ML-1M Python 3.13/T4, Amazon Python 3.11/L4); install its `requirements-reference.txt`, plus system g++, libarchive and unrar for Amazon. Use absolute paths. Obtain [ML-1M](https://files.grouplens.org/datasets/movielens/ml-1m.zip), the [IHGCL assignments](https://github.com/wangyu0627/IHGCL/tree/e99132f3de5a279567d6985ea5357fb10b80a0bb/data/movielens-1m) (train.txt/test.txt) and [Amazon archive](https://github.com/akaxlh/HCCF/blob/main/Data/amazon.rar); the original loaders verify SHA-256.
+### 2. Independent Shapley training contribution
+
+Use separate Linux GPU environments: Python 3.13/T4 for MovieLens, Python 3.11/L4 for Amazon. Install g++, libarchive and unrar (Amazon). Download [MovieLens-1M](https://files.grouplens.org/datasets/movielens/ml-1m.zip), [IHGCL train/test assignments](https://github.com/wangyu0627/IHGCL/tree/e99132f3de5a279567d6985ea5357fb10b80a0bb/data/movielens-1m) and [Amazon-Book](https://github.com/akaxlh/HCCF/blob/main/Data/amazon.rar).
 
 ```bash
-cd ml1m-loss
-python -m pip install -r requirements-reference.txt
-python run_loss.py --smoke
-python run_loss.py /data/ml-1m.zip /data/ihgcl /runs/ml1m-loss /runs/optional-primary
+python -m pip install -r ml1m-loss/requirements-reference.txt
+python run.py loss --dataset ml1m --smoke
+python run.py loss --dataset ml1m --data /data/ml-1m.zip --assignments /data/ihgcl
 ```
 
 ```bash
-cd ../amazon-loss
-python -m pip install -r requirements-reference.txt
-export DYHUCOG_GATE_SOLVER=isolated_lbfgsb DYHUCOG_LIGHTGCL_SVD=isolated_arpack
-export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NVIDIA_TF32_OVERRIDE=0
-python run_loss.py --smoke
-python run_loss.py /data/amazon.rar /runs/validated-amazon-base /runs/amazon-loss /runs/optional-primary
+# In a separate GPU environment:
+python -m pip install -r amazon-loss/requirements-reference.txt
+python run.py loss --dataset amazon --smoke
+python run.py loss --dataset amazon --data /data/amazon.rar
 ```
 
-Amazon requires a validated L4 environment receipt and 40-epoch diagnostic receipts (`l4_environment.json`, `diagnostic/{declaration,summary,frozen_config}.json`) from the matching revision. The original final execution was on Modal L4; the archived Modal hardware record reproduces the original environment SHA-256 exactly. The recovered original environment and diagnostic files are in `results/amazon-l4/`. Use that directory as the base input for a new fit under a compatible environment. The original diagnostic files are available in `results/amazon-l4/diagnostic/` (all three match the historical hashes). The separately stored `later-validation/` receipts reflect a newer L4 environment, not the original run. Revalidate before a fresh run; do not use them for historical resume. Optional primary receipts avoid refitting Uniform; use a nonexistent path to refit. Use new output paths, not the old result directories. The Amazon archive audit is reproducible without training: from `amazon-loss/`, run `python verify_archive.py /path/to/amazon_loss_confirm_v1_results.zip`. All 30 fit hashes, user-aligned means and paired statistical contrasts match. Both loss studies use five seeds (42–46), 120 epochs, fixed six-method comparisons. Recorded fit + evaluation time: ML-1M ~2.0 h; Amazon ~6.6 h, excluding setup/tuning.
+The Amazon study uses the original validation settings in `results/amazon-l4/`. Both studies use five paired seeds and 120 epochs.
 
-**List construction (validation only).** Python with PyTorch; install `slate/requirements.txt`. The original frozen V17 policy and archived checkpoints/locks are required for historical replay and replication. Use absolute paths.
+### 3. Shapley list construction
 
 ```bash
-cd ../slate
-python -m pip install -r requirements.txt
-python -m tools.slate_reranking_v17 --self-test
-python replications/replay_v17.py --repo /archive/dyhucog-new --data /data/ihgcl-ml1m \
-  --run /archive/v4/seed_7521 --v9 /archive/v9 --out /runs/v17-replay
-python replications/replay_v17.py --repo /archive/dyhucog-new --data /data/ihgcl-ml1m \
-  --policy "$(pwd)/../results/v17/replay/policy.json" --out /runs/r56 --mode confirm
-python replications/run_r80.py --data /data/ihgcl-ml1m \
-  --clean-archive /archive/v17 --out /runs/r80
+python -m pip install -r slate/requirements.txt
+python run.py slate --data /data/movielens
 ```
 
-Eight-hour default per-invocation CPU budget; actual time depends on hardware/checkpoint reuse. The recovered V17 policy, metadata, original replay report and replication summaries are in `results/v17/`; the policy matches all 60 source hashes. R56 can use the recovered policy/report directly. Both original V17 arrays have been recovered and checked (72/72 NDCG means match exactly; see `results/v17/array_audit.json`). The arrays are retained separately to avoid distributing user-level records and keep the repository small. Extract the two files to a local directory, verify with `python replications/verify_v17_arrays.py /path/to/arrays`, then copy them alongside the recovered metadata in a local archive before running R80; original V4 checkpoints remain necessary for a new historical replay. R80 checks their identity. R56 uses split 20263121, R80 split 20264211. Both are validation replications, not test or native-training evidence.
+Use a directory containing the MovieLens-1M archive `ml-1m.zip` (downloaded automatically if absent). This reproduces the frozen-policy validation replication (R56).
 
-## Results and provenance
+## Results
 
-Compact original seed-level summaries are in `results/`. Reference: [051b4dcb](https://github.com/mouadlouhichi/DyHuCoG-18-12/commit/051b4dcb00c2136da629fc17f557e11c9c1e5672). Loss weighting: [c6c20e3b](https://github.com/mouadlouhichi/DyHuCoG-18-12/commit/c6c20e3b0162f27eac4db969ab14fc5d65bfaf78) and [e7d7ab13](https://github.com/mouadlouhichi/DyHuCoG-18-12/commit/e7d7ab13b20b45313b7296da3fae51af066cc3e6). V17: `luigi-saas/dyhucog-new@98904b62bc8265a9e9b38530f2d7e4e7e80268d6`. Historical loss runners use a SHA-256 source lock instead of the old Git HEAD; R56/R80 use the vendored V17 source. The R80 clean-only adapter extracts the original statistical/quality helpers, omitting unrelated dropout experiments. No data or model checkpoints are distributed. Original published benchmark and subsequent controlled evaluations should not be conflated.
+See `results/` for benchmark, loss-weighting and list-construction statistics. The other experimental launchers are available in the [archived revision](https://github.com/mouadlouhichi/DyHuCoG/tree/16344c51c99abc636c0888a7520ea4a0e346cf39). Datasets and model checkpoints are kept outside the repository. The controlled studies follow the protocols provided with their results.
 
 ## Citation
 
