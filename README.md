@@ -5,7 +5,7 @@ Dynamic Hypergraph Cooperative Game for Preference-aware Recommendation.
 ## Reproduce the thesis experiments
 
 ```bash
-git clone -b thesis-reproducibility https://github.com/mouadlouhichi/DyHuCoG.git
+git clone https://github.com/mouadlouhichi/DyHuCoG.git
 cd DyHuCoG
 ```
 
@@ -32,12 +32,12 @@ Use `--dataset amazon` for Amazon-Book. Repeat a command with the same run ID to
 
 ### 2. Independent Shapley training contribution
 
-Use separate Linux GPU environments: Python 3.13/T4 for MovieLens, Python 3.11/L4 for Amazon. Install g++, libarchive and unrar (Amazon). Download [MovieLens-1M](https://files.grouplens.org/datasets/movielens/ml-1m.zip), [IHGCL train/test assignments](https://github.com/wangyu0627/IHGCL/tree/e99132f3de5a279567d6985ea5357fb10b80a0bb/data/movielens-1m) and [Amazon-Book](https://github.com/akaxlh/HCCF/blob/main/Data/amazon.rar).
+Use separate Linux GPU environments: Python 3.13/T4 for MovieLens, Python 3.11/L4 for Amazon. Install g++, libarchive and unrar (Amazon). Download [MovieLens-1M](https://files.grouplens.org/datasets/movielens/ml-1m.zip), and [Amazon-Book](https://github.com/akaxlh/HCCF/blob/main/Data/amazon.rar). Obtain the fixed MovieLens train/test assignment files using the source and integrity checks specified in the [reference data preparation script](reference/scripts/stage_c_preflight_modal.py) (place them in `/data/assignments`).
 
 ```bash
 python -m pip install -r ml1m-loss/requirements-reference.txt
 python run.py loss --dataset ml1m --smoke
-python run.py loss --dataset ml1m --data /data/ml-1m.zip --assignments /data/ihgcl
+python run.py loss --dataset ml1m --data /data/ml-1m.zip --assignments /data/assignments
 ```
 
 ```bash
@@ -60,7 +60,7 @@ Use a directory containing the MovieLens-1M archive `ml-1m.zip` (downloaded auto
 
 ## Results
 
-See `results/` for benchmark, loss-weighting and list-construction statistics. The other experimental launchers are available in the [archived revision](https://github.com/mouadlouhichi/DyHuCoG/tree/16344c51c99abc636c0888a7520ea4a0e346cf39). Datasets and model checkpoints are kept outside the repository. The controlled studies follow the protocols provided with their results.
+See `results/` for benchmark, loss-weighting and list-construction statistics. Datasets and model checkpoints are kept outside the repository. The controlled studies follow the protocols provided with their results.
 
 ## Citation
 
