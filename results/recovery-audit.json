@@ -14,5 +14,9 @@
     "locked_slates.npz",
     "paired_ndcg.npz",
     "original V4 selected.pt checkpoint and V9 artifacts for rerunning original replay"
-  ]
+  ],
+  "original_l4_environment_recovered": true,
+  "original_environment_recovery": "Exact SHA-256 match by canonical serialization of archived Modal hardware record",
+  "amazon_loss_fit_archive_verified": 30,
+  "amazon_final_execution_platform": "Modal L4 (archive modal_check hardware matches run declaration); Lightning receipts separate"
 }
