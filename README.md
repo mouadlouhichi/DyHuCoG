@@ -44,7 +44,7 @@ python run_loss.py --smoke
 python run_loss.py /data/amazon.rar /runs/validated-amazon-base /runs/amazon-loss /runs/optional-primary
 ```
 
-Amazon requires the original validated L4 environment receipt and 40-epoch diagnostic receipts (`l4_environment.json`, `diagnostic/{declaration,summary,frozen_config}.json`) from the matching revision. Optional primary receipts avoid refitting Uniform; use a nonexistent path to refit. Use new output paths, not the old result directories. Both loss studies use five seeds (42–46), 120 epochs, fixed six-method comparisons. Recorded fit + evaluation time: ML-1M ~2.0 h; Amazon ~6.6 h, excluding setup/tuning.
+Amazon requires a validated L4 environment receipt and 40-epoch diagnostic receipts (`l4_environment.json`, `diagnostic/{declaration,summary,frozen_config}.json`) from the matching revision. The original diagnostic files are available in `results/amazon-l4/diagnostic/` (all three match the historical hashes). The separately stored `later-validation/` receipts reflect a newer L4 environment, not the original run. Revalidate before a fresh run; do not use them for historical resume. Optional primary receipts avoid refitting Uniform; use a nonexistent path to refit. Use new output paths, not the old result directories. Both loss studies use five seeds (42–46), 120 epochs, fixed six-method comparisons. Recorded fit + evaluation time: ML-1M ~2.0 h; Amazon ~6.6 h, excluding setup/tuning.
 
 **List construction (validation only).** Python with PyTorch; install `slate/requirements.txt`. The original frozen V17 policy and archived checkpoints/locks are required for historical replay and replication. Use absolute paths.
 
@@ -55,12 +55,12 @@ python -m tools.slate_reranking_v17 --self-test
 python replications/replay_v17.py --repo /archive/dyhucog-new --data /data/ihgcl-ml1m \
   --run /archive/v4/seed_7521 --v9 /archive/v9 --out /runs/v17-replay
 python replications/replay_v17.py --repo /archive/dyhucog-new --data /data/ihgcl-ml1m \
-  --policy /runs/v17-replay/replay/policy.json --out /runs/r56 --mode confirm
+  --policy "$(pwd)/../results/v17/replay/policy.json" --out /runs/r56 --mode confirm
 python replications/run_r80.py --data /data/ihgcl-ml1m \
   --clean-archive /archive/v17 --out /runs/r80
 ```
 
-Eight-hour default per-invocation CPU budget; actual time depends on hardware/checkpoint reuse. Historical archive files are not bundled; R80 checks their identity. R56 uses split 20263121, R80 split 20264211. Both are validation replications, not test or native-training evidence.
+Eight-hour default per-invocation CPU budget; actual time depends on hardware/checkpoint reuse. The recovered V17 policy, metadata, original replay report and replication summaries are in `results/v17/`; the policy matches all 60 source hashes. R56 can use the recovered policy/report directly. R80 additionally requires the original `locked_slates.npz` and `paired_ndcg.npz` alongside the recovered metadata; original V4 checkpoints remain necessary for a new historical replay. R80 checks their identity. R56 uses split 20263121, R80 split 20264211. Both are validation replications, not test or native-training evidence.
 
 ## Results and provenance
 

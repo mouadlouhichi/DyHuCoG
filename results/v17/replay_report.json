@@ -1,0 +1,29 @@
+{
+  "scope": "original historical replay, not independent test",
+  "ndcg": 0.2467142377969599,
+  "uniform": 0.243235822715988,
+  "delta": 0.0034784150809718806,
+  "target_rounded": 0.246714,
+  "replay_pass": true,
+  "checks": {
+    "active": true,
+    "efficiency": true,
+    "matched_dose": true,
+    "margin": true,
+    "beats_protected": true,
+    "specificity": true,
+    "corrected_significance": true,
+    "recall": true,
+    "coverage": true,
+    "diversity": true,
+    "slate_deletion": true
+  },
+  "extra_checks": {
+    "retrieval_gain": true,
+    "incremental_vs_v13": true
+  },
+  "policy_sha": "6577aa937f1fb99d5abac3f148ca0c3f1a5d2e4272dfaf33cdd2be71990955c0",
+  "source": "98904b62bc8265a9e9b38530f2d7e4e7e80268d6",
+  "seconds": 222.10295725008473,
+  "test_evaluated": false
+}
