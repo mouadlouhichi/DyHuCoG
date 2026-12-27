@@ -70,12 +70,12 @@ launchers for the same run ID simultaneously. A new recipe requires a new ID.
 
 ### L4 or Lightning Studio
 
-The final comparison may use A10 or L4. Choose the same GPU type for all 45
+The final comparison may use A10, L4 or T4. Choose the same GPU type for all 45
 fits. Validation receipts remain the original A10 measurements; runtime
 comparisons with them must identify the hardware difference. The new run
 specification records the requested GPU type and each fit records its actual
-device. The default Modal run identifier now includes the GPU type and v2:
-do not switch an already-started v1 run to this runner.
+device. The default Modal run identifier now includes the GPU type and v3:
+do not switch an already-started v1 or v2 run to this runner.
 
 On Modal, after source reconstruction:
 
@@ -127,3 +127,41 @@ never two workers for the same seed. If outputs are on different machines,
 copy the completed seed directories into the same run directory for aggregation.
 Expected L4 time is an unprofiled estimate of 5–8 GPU hours, or 2–3 hours with
 four workers. The GPU execution must be checked on the first seed.
+
+### Kaggle T4
+
+For a Kaggle T4 notebook, attach a private dataset with exactly:
+`amazon-stage-c-v2-evidence.zip`, `amazon-v2-training.py`, `amazon.rar`.
+Enable a T4 accelerator and Internet for cloning and installing the pinned
+dependencies above (Python 3.11/3.12). No new tuning or dataset download from
+an uncontrolled mirror is needed. From the notebook terminal or a bash cell:
+
+```sh
+cd /kaggle/working
+git clone -b experiment/reviewer-confirmation https://github.com/mouadlouhichi/DyHuCoG.git
+python -m venv /kaggle/working/amazon-env
+/kaggle/working/amazon-env/bin/python -m pip install 'tensorflow[and-cuda]==2.18.0' numpy==1.26.4 scipy==1.15.3 libarchive-c==5.3 pandas==2.2.3 threadpoolctl==3.6.0 psutil==7.0.0
+```
+
+Substitute your actual Kaggle dataset directory for the input path:
+
+```sh
+cd /kaggle/working/DyHuCoG
+/kaggle/working/amazon-env/bin/python -u confirmation/amazon_kaggle.py --inputs /kaggle/input/dyhucog-amazon-v2 --verify-only
+/kaggle/working/amazon-env/bin/python -u confirmation/amazon_kaggle.py --inputs /kaggle/input/dyhucog-amazon-v2 --devices 0 --seeds 42
+/kaggle/working/amazon-env/bin/python -u confirmation/amazon_kaggle.py --inputs /kaggle/input/dyhucog-amazon-v2 --devices 0 --seeds 43 44 45 46
+```
+
+Two T4 devices can be used with `--devices 0,1` if at least 28 GiB host RAM
+is available. This conservative guard reflects recorded host allocations;
+successful two-worker execution is not guaranteed. Each seed uses exactly one
+GPU, and all seeds use the same T4 recipe. Prefer one GPU if memory is tight.
+Keep `/kaggle/working/amazon-targeted-v3-t4` (including checkpoints).
+On a new Kaggle session attach the saved notebook output and pass
+`--resume /kaggle/input/previous-output/amazon-targeted-v3-t4` once. Never
+overwrite an existing run folder with a different code revision. The runner
+aggregates automatically when all five seed manifests exist, or use
+`--aggregate` explicitly. Check available session duration and quota before
+starting; plan 7–12 GPU hours total for one T4, unmeasured. Two T4s may take
+4.5–7.5 hours wall time if resources allow. Transfer the full output directory
+before the session ends.

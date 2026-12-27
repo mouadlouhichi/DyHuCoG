@@ -48,7 +48,7 @@ def main():
     p.add_argument("--receipts",type=Path)
     p.add_argument("--data",type=Path)
     p.add_argument("--output",type=Path)
-    p.add_argument("--gpu",choices=("A10","L4"),default="A10")
+    p.add_argument("--gpu",choices=("A10","L4","T4"),default="A10")
     g=p.add_mutually_exclusive_group(required=True)
     g.add_argument("--verify-source",action="store_true")
     g.add_argument("--verify-inputs",action="store_true")

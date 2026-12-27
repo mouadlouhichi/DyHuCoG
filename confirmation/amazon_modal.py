@@ -16,7 +16,7 @@ IMAGE=(modal.Image.debian_slim(python_version="3.11")
        .add_local_dir(HERE,remote_path=str(REMOTE/"confirmation"),ignore=["**/__pycache__/**","**/*.pyc","*.zip"]))
 SEEDS=(42,43,44,45,46)
 GPU=os.environ.get("DYHUCOG_AMAZON_GPU","A10").upper()
-if GPU not in ("A10","L4"):raise ValueError("Choose A10 or L4")
+if GPU not in ("A10","L4","T4"):raise ValueError("Choose A10, L4 or T4")
 IMAGE=IMAGE.env({"DYHUCOG_AMAZON_GPU":GPU})
 @APP.function(image=IMAGE,gpu=GPU,cpu=4,memory=32768,timeout=14400,max_containers=4,volumes={"/data":VOLUME})
 def worker(run_id:str,seed:int):
@@ -38,7 +38,7 @@ def worker(run_id:str,seed:int):
 
 @APP.local_entrypoint()
 def main(stage:str="fit",run_id:str="",seed:int=0,output:str="amazon_targeted_final.json"):
-    run_id=run_id or f"amazon-targeted-v2-{GPU.lower()}"
+    run_id=run_id or f"amazon-targeted-v3-{GPU.lower()}"
     if stage=="fit":
         if seed:
             if seed not in SEEDS:raise ValueError("Seed 42–46 required")
