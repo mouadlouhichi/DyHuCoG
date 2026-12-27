@@ -7,6 +7,7 @@ REMOTE=Path("/opt/confirmation")
 ROOT=Path(__file__).resolve().parents[1] if modal.is_local() else REMOTE
 VOLUME=modal.Volume.from_name("dyhucog-stage-c-preflight-v1",create_if_missing=False)
 APP=modal.App("dyhucog-ml1m-route-confirmation")
+app=APP
 IMAGE=(modal.Image.debian_slim(python_version="3.11")
        .apt_install("g++","libarchive-dev")
        .pip_install_from_requirements(str(ROOT/"ml1m-loss/requirements-reference.txt"))
@@ -24,6 +25,9 @@ def worker(run_id:str, seed:int):
     args=[sys.executable,"-u",str(REMOTE/"confirmation/confirm_loss.py"),"--data",str(data),"--assignments",str(assignments),"--output",str(folder)]
     args+=(["--aggregate"] if seed==0 else ["--seed",str(seed)])
     env=dict(os.environ,OMP_NUM_THREADS="4",OPENBLAS_NUM_THREADS="1",MKL_NUM_THREADS="1")
+    sys.path.insert(0, str(REMOTE/"confirmation"))
+    from runtime import runtime_env
+    env=runtime_env(REMOTE/"ml1m-loss", env)
     child=subprocess.Popen(args,env=env)
     try:
         while child.poll() is None:

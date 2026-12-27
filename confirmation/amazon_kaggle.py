@@ -1,14 +1,11 @@
 """Kaggle T4 launcher: one isolated process per seed, persistent checkpoint output."""
-import argparse, concurrent.futures, os, shutil, subprocess, sys, zipfile
+import argparse, concurrent.futures, os, shutil, subprocess, sys
 from pathlib import Path
-from amazon_campaign import SEEDS, verify_source, verify_receipts, digest, LOCK, require
+from amazon_campaign import SEEDS, require
+from prepare_amazon import stage_inputs
+from runtime import runtime_env, check_amazon_import
 
 HERE = Path(__file__).resolve().parent
-
-def unique(root, name):
-    matches = list(root.rglob(name))
-    require(len(matches)==1, f"Expected one {name} under {root}; found {len(matches)}")
-    return matches[0]
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -22,25 +19,16 @@ def main():
     p.add_argument("--verify-only",action="store_true")
     a=p.parse_args()
     require(len(set(a.seeds))==len(a.seeds),"Duplicate seeds")
-    source=a.work/"source";receipts=a.work/"receipts"
-    archive=unique(a.inputs,"amazon.rar")
-    require(digest(archive)==LOCK["protocol_lock"]["archive_sha256"],"Dataset hash mismatch")
-    if not source.exists():
-        with zipfile.ZipFile(HERE/"amazon_source_base.zip") as z:z.extractall(source)
-        shutil.copyfile(unique(a.inputs,"amazon-v2-training.py"),source/"dyhucog/native/training.py")
-    verify_source(source)
-    if not receipts.exists():
-        with zipfile.ZipFile(unique(a.inputs,"amazon-stage-c-v2-evidence.zip")) as z:z.extractall(receipts)
-    root=receipts/"amazon-stage-c-v2-recovered"/"amazon"
-    verify_receipts(root)
-    print("Exact source, dataset and original validation receipts verified.",flush=True)
+    source, root, archive = stage_inputs(a.inputs, a.work)
+    env = runtime_env(source, dict(os.environ, DYHUCOG_GATE_SOLVER="isolated_lbfgsb", DYHUCOG_LIGHTGCL_SVD="isolated_arpack", OMP_NUM_THREADS="4", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1", PYTHONUNBUFFERED="1"))
+    check_amazon_import(source, env)
+    print("Exact source, dataset and original validation receipts verified.", flush=True)
     if a.verify_only:return
     if a.resume:
         require(a.resume.is_dir(),"Missing previous run directory")
         require(not a.output.exists(),"Resume copy requires a new output directory; omit --resume when continuing an existing output")
         shutil.copytree(a.resume,a.output)
     a.output.mkdir(parents=True,exist_ok=True)
-    env=dict(os.environ,DYHUCOG_GATE_SOLVER="isolated_lbfgsb",DYHUCOG_LIGHTGCL_SVD="isolated_arpack",OMP_NUM_THREADS="4",OPENBLAS_NUM_THREADS="1",MKL_NUM_THREADS="1",PYTHONUNBUFFERED="1")
     cmd=[sys.executable,"-u",str(HERE/"amazon_campaign.py"),"--source",str(source),"--receipts",str(root),"--data",str(archive),"--output",str(a.output),"--gpu","T4"]
     if a.aggregate:
         subprocess.run([*cmd,"--aggregate"],env=dict(env,CUDA_VISIBLE_DEVICES=""),check=True);return

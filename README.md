@@ -30,6 +30,11 @@ python run.py reference --dataset ml1m --review "Validation reviewed"
 
 Use `--dataset amazon` for Amazon-Book. Repeat a command with the same run ID to resume.
 
+The root Dockerfile describes the reference Python 3.11 environment. Build it
+with `docker build -t dyhucog .`, then mount the checkout and inputs when running
+with compatible NVIDIA container support. It is an equivalent environment
+specification, not an independently validated image.
+
 ### 2. Independent Shapley training contribution
 
 Use separate Linux GPU environments: Python 3.13/T4 for MovieLens, Python 3.11/L4 for Amazon. Install g++, libarchive and unrar (Amazon). Download [MovieLens-1M](https://files.grouplens.org/datasets/movielens/ml-1m.zip), and [Amazon-Book](https://github.com/akaxlh/HCCF/blob/main/Data/amazon.rar). Obtain the fixed MovieLens train/test assignment files using the source and integrity checks specified in the [reference data preparation script](reference/scripts/stage_c_preflight_modal.py) (place them in `/data/assignments`).
@@ -57,6 +62,15 @@ python run.py slate --data /data/movielens
 ```
 
 Use a directory containing the MovieLens-1M archive `ml-1m.zip` (downloaded automatically if absent). This reproduces the frozen-policy validation replication (R56).
+
+### 4. Reviewer confirmations
+
+All launchers are on the default `main` branch. See
+[confirmation/README.md](confirmation/README.md) for the eight-seed
+MovieLens route comparison and the five-seed Amazon comparison:
+persistent outputs, data and validation-receipt prerequisites, environment
+setup and aggregation. The exact original Amazon source is included as a
+verified 49-file archive plus its original training module.
 
 ## Results
 

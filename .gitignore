@@ -8,3 +8,6 @@ runs/
 *.npz
 *.pt
 *.npy
+
+*.ipynb
+.ipynb_checkpoints/

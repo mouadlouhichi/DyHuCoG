@@ -6,8 +6,11 @@ REMOTE=Path("/opt/amazon-final")
 HERE=Path(__file__).resolve().parent if modal.is_local() else REMOTE/"confirmation"
 sys.path.insert(0,str(HERE))
 from amazon_campaign import verify_source
-SOURCE=verify_source(os.environ["DYHUCOG_AMAZON_SOURCE"]) if modal.is_local() else REMOTE/"dyhucog"
+from runtime import runtime_env, check_amazon_import
+from prepare_amazon import ensure_source
+SOURCE=(verify_source(os.environ["DYHUCOG_AMAZON_SOURCE"]) if "DYHUCOG_AMAZON_SOURCE" in os.environ else verify_source(ensure_source(HERE.parent/"runs"/"amazon-exact-source"))) if modal.is_local() else REMOTE/"dyhucog"
 APP=modal.App("dyhucog-amazon-targeted-final")
+app=APP
 VOLUME=modal.Volume.from_name("dyhucog-stage-c-preflight-v1",create_if_missing=False)
 IMAGE=(modal.Image.debian_slim(python_version="3.11")
        .apt_install("g++","libarchive-dev")
@@ -26,6 +29,8 @@ def worker(run_id:str,seed:int):
     args=[sys.executable,"-u",str(REMOTE/"confirmation/amazon_campaign.py"),"--source",str(REMOTE),"--receipts",str(root),"--data","/data/archives/amazon.rar","--output",str(out),"--gpu",GPU]
     args+=(["--aggregate"] if seed==0 else ["--seed",str(seed)])
     env=dict(os.environ,DYHUCOG_GATE_SOLVER="isolated_lbfgsb",DYHUCOG_LIGHTGCL_SVD="isolated_arpack",OMP_NUM_THREADS="4",OPENBLAS_NUM_THREADS="1",MKL_NUM_THREADS="1")
+    env=runtime_env(REMOTE, env)
+    check_amazon_import(REMOTE, env)
     child=subprocess.Popen(args,env=env)
     try:
         while child.poll() is None:
