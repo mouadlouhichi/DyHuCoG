@@ -12,7 +12,7 @@ from scipy import sparse, stats
 ROOT = Path(__file__).resolve().parents[1] / "ml1m-loss"
 SEEDS = tuple(range(7201, 7209))
 SPLIT_SEED = 2026122601
-ARMS = ("shapley", "uniform", "matched_shuffle")
+ARMS = ("shapley", "uniform", "matched_shuffle", "graph_shapley", "graph_matched_shuffle")
 EPOCHS = tuple(range(0, 120, 20))
 
 def split(full):
@@ -72,6 +72,7 @@ def main():
     from verify_source import verify
     from dyhucog.experiment import tr, ec, reviewer_data, fingerprint, expected_ledger, digest, write, evaluate
     from dataclasses import replace, asdict
+    from time import perf_counter
     verify(REF)
     # Reconstruct the eligible positive corpus; retain no old assignment for evaluation.
     old_train, val, old_test, ctx, lock = reviewer_data(a.data, "ml1m", "campaign", a.assignments)
@@ -82,7 +83,7 @@ def main():
     spec=dict(source=REF,runner=digest(__file__),corpus=digest(a.data),partition=fingerprint(train,empty,test,ctx),
               split_seed=SPLIT_SEED, seeds=list(SEEDS), arms=list(ARMS),config=asdict(CFG),refresh=asdict(POLICY),
               scope="Prospectively reserved partition of previously studied corpus; no external independence claimed.",
-              primary="Paired seed NDCG against uniform and matched shuffle; two-sided exact sign-flip, Holm across both; report +0.002 separately.",
+              primary="Loss-only and graph-only Shapley each against uniform and matched shuffle; two-sided paired exact sign-flip, Holm across all four; report +0.002 separately.",
               shuffle="Yoked replay of actual post-EMA Shapley weights; fixed per-edge random priorities within current user support.")
     a.output.mkdir(parents=True,exist_ok=True)
     # Each seed records an identical frozen declaration, so parallel fits need no shared writes.
@@ -104,11 +105,11 @@ def main():
         class Replay(tr.EdgeRefresher):
             def update(self, factors, weights, control, seed, epoch):
                 self.prepare(epoch//self.cfg.every_epochs)
-                bank=folder/f"weights-{epoch}.npy"
-                if self.arm=="shapley":
+                bank=folder/f"{self.route}-weights-{epoch}.npy"
+                if self.arm in ("shapley","graph_shapley"):
                     super().update(factors,weights,control,seed,epoch)
                     tmp=bank.with_suffix(".tmp.npy");np.save(tmp,weights);tmp.replace(bank)
-                elif self.arm=="matched_shuffle":
+                elif self.arm in ("matched_shuffle","graph_matched_shuffle"):
                     delivered=np.load(bank,allow_pickle=False)
                     require(delivered.shape==weights.shape and np.isfinite(delivered).all(),"Bad weight bank")
                     weights[:]=permute(delivered,self.upos,priorities)
@@ -124,44 +125,48 @@ def main():
                 record=json.loads(receipt.read_text());require(record["sha256"]==digest(path) and record["audit"]==expected,"Invalid cached fit")
                 continue
             ref.arm=arm
+            ref.route="graph" if arm.startswith("graph_") else "loss"
             audit=[]; ep=folder/f"{arm}-epoch.npz"
-            model,h,counts,_,_,weighted=fit_route(train,cfg,ref,"uniform" if arm=="uniform" else "shapley",audit=audit,resume_path=ep,route="loss")
+            prior_seconds=ec.elapsed(ep); started=perf_counter()
+            model,h,counts,_,_,weighted=fit_route(train,cfg,ref,"uniform" if arm=="uniform" else "shapley",audit=audit,resume_path=ep,route=ref.route)
             require(audit==expected and tuple(v[0] for v in h)==EPOCHS,"Unmatched workload")
             if arm!="uniform":
-                require(all((folder/f"weights-{e}.npy").is_file() for e in EPOCHS),"Incomplete weight bank")
-            if arm=="matched_shuffle":
-                original=json.loads((folder/"shapley.json").read_text())["refresh"]
+                require(all((folder/f"{ref.route}-weights-{e}.npy").is_file() for e in EPOCHS),"Incomplete weight bank")
+            if arm in ("matched_shuffle","graph_matched_shuffle"):
+                original=json.loads((folder/("graph_shapley.json" if ref.route=="graph" else "shapley.json")).read_text())["refresh"]
                 for (_,_,current), prior in zip(h,original):
                     for key in ("weight_rms","mean_abs_deviation","active_edges"):
                         require(np.isclose(current[key],prior[key],rtol=1e-6,atol=1e-7),"Dose mismatch")
             atom_save(path,users=model.users,items=model.items)
-            write(receipt,dict(sha256=digest(path),audit=audit,counts=counts,weighted=weighted,refresh=[v[2] for v in h]))
+            write(receipt,dict(sha256=digest(path),audit=audit,counts=counts,weighted=weighted,fit_seconds=prior_seconds+perf_counter()-started,refresh=[v[2] for v in h]))
             ec.clear(ep)
         print("Fits complete; no test scoring performed.",flush=True)
         return
-    records=[]
+    records=[]; fit_seconds=[]
     for seed in SEEDS:
         folder=a.output/str(seed)
         require(json.loads((folder/"declaration.json").read_text())==spec,"Declaration mismatch")
-        rec={}
+        rec={}; costs={}
         for arm in ARMS:
             path=folder/f"{arm}.npz"
             r=json.loads((folder/f"{arm}.json").read_text())
             require(r["sha256"]==digest(path),"Missing or altered fit")
+            costs[arm]=r["fit_seconds"]
             with np.load(path,allow_pickle=False) as z:
                 rec[arm]=tr.Factors(z["users"],z["items"])
-        records.append(rec)
+        records.append(rec);fit_seconds.append(costs)
     metrics=[{k:evaluate(v,train,empty,test,context=ctx) for k,v in r.items()} for r in records]
     contrasts={}
-    for arm in ARMS[1:]:
-        d=np.array([r["shapley"]["ndcg"]-r[arm]["ndcg"] for r in metrics])
+    for treatment,arm in (("shapley","uniform"),("shapley","matched_shuffle"),("graph_shapley","uniform"),("graph_shapley","graph_matched_shuffle")):
+        key=treatment+"_vs_"+arm
+        d=np.array([r[treatment]["ndcg"]-r[arm]["ndcg"] for r in metrics])
         half=stats.t.ppf(.975,len(d)-1)*d.std(ddof=1)/np.sqrt(len(d))
-        contrasts[arm]=dict(differences=d.tolist(),mean=float(d.mean()),ci95=[float(d.mean()-half),float(d.mean()+half)],p=exact_p(d))
+        contrasts[key]=dict(differences=d.tolist(),mean=float(d.mean()),ci95=[float(d.mean()-half),float(d.mean()+half)],p=exact_p(d))
     adjusted=holm({k:v["p"] for k,v in contrasts.items()})
     for k,v in contrasts.items():v["holm_p"]=adjusted[k]
     summary=dict(declaration=spec,train_interactions=train.nnz,test_interactions=test.nnz,
-                 metrics=metrics,contrasts=contrasts,positive_specificity=all(v["mean"]>0 and v["holm_p"]<.05 for v in contrasts.values()),
-                 target_met=contrasts["uniform"]["mean"]>=.002)
+                 metrics=metrics,fit_seconds=fit_seconds,contrasts=contrasts,positive_specificity={t:all(contrasts[t+"_vs_"+c]["mean"]>0 and contrasts[t+"_vs_"+c]["holm_p"]<.05 for c in cs) for t,cs in (("shapley",("uniform","matched_shuffle")),("graph_shapley",("uniform","graph_matched_shuffle")))},
+                 target_met={t:contrasts[t+"_vs_uniform"]["mean"]>=.002 for t in ("shapley","graph_shapley")})
     write(a.output/"summary.json",summary)
     print(json.dumps(contrasts,indent=2))
 

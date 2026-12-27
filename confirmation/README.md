@@ -1,37 +1,69 @@
-# Prespecified loss-weighting replication
+# Reviewer confirmation (prospectively fixed)
 
-This is a new confirmation, not a reproduction of the original paper. It uses the
-already studied MovieLens corpus with a single newly reserved partition. The old
-assignment files are needed only to reconstruct the identical eligible population.
-The historical training code and the loss-only settings remain unchanged.
+This branch adds two targeted evaluations. No test-selected configurations or
+new tuning are permitted. Report every seed and all outcomes, including null
+or negative effects. Existing results and the main reproduction branch remain
+unchanged.
 
-On a Linux GPU machine (Python 3.11, C++ compiler and CUDA-compatible driver):
-
-```sh
-python -m pip install -r ml1m-loss/requirements-reference.txt
-python confirmation/confirm_loss.py --data /path/ml-1m.zip --assignments /path/assignments --output /persistent/confirm --seed 7201
-```
-
-Run once for each seed 7201–7208, sequentially on one GPU or concurrently on
-separate GPUs with persistent output. Use the same output directory and one job
-per seed. Repeating a seed resumes its own checkpoints. First run one seed to
-verify the environment. Do not change the recipe after viewing results.
-Only after all fits are complete:
+## MovieLens: isolate loss weighting and propagation
+On a Mac with Modal installed, from the repository root:
 
 ```sh
-python confirmation/confirm_loss.py --data /path/ml-1m.zip --assignments /path/assignments --output /persistent/confirm --aggregate
+modal run confirmation/ml1m_modal.py --stage fit --seed 7201
+modal run confirmation/ml1m_modal.py --stage fit
+modal run confirmation/ml1m_modal.py --stage aggregate
 ```
 
-The fixed permutation replays the treatment's delivered weight values within
-each active user support after EMA. It tests placement relative to exactly
-matched weight strength, not an independently adapting alternative game.
-Report both paired NDCG comparisons, all ancillary metrics and every seed.
-Two-sided exact sign-flip tests (assuming independent symmetric paired seed
-differences) are Holm adjusted; the +0.002 mean target is separate. Eight seeds
-allow a nonzero two-sided exact test below 0.05 even after two comparisons.
-The corpus was previously studied; the result does not establish external
-dataset generalization or superiority to Banzhaf or attention.
+The first command is a full frozen seed, not a test screen; it does not score
+the test partition. The second runs remaining seeds with up to four A10s and
+skips completed fits. The third scores only when all 40 fits are present.
+The source is the pinned ML-1M loss implementation; the single fixed partition
+is newly reserved from the previously studied eligible corpus, not an external
+dataset or proof that none of its interactions were previously observed.
 
-Estimated A10 time: 1.5–2.5 hours total, or 30–60 minutes with four GPUs.
-CPU checks of partition, permutation and statistics pass; full GPU execution
-is pending. No results are claimed.
+Five arms, eight paired seeds (7201–7208): uniform, loss-only Shapley and matched
+shuffle, graph-only Shapley and matched shuffle. The uniform fit is shared since
+all weights are one in either route. Shuffles replay each treatment's actual
+post-EMA weight values within each active user's support using fixed priorities.
+They test credit placement at exactly matched weight strength, not independently
+adapting alternative games. Four primary paired NDCG contrasts use two-sided
+exact sign-flip tests with Holm correction; the +0.002 mean target is separate.
+Recall, coverage, diversity, context and fit time are recorded. No Banzhaf or
+attention superiority claim follows from this experiment. Estimated 2.5–4
+A10 GPU hours, or 45–90 minutes in parallel; CPU tests pass, GPU run pending.
+
+## Amazon: final matched-budget original baseline comparison
+The archived baseline check, preflight, diagnostic, 120-epoch validation are
+already verified. The original frozen settings and 70/10/20 data are mandatory.
+Six original baseline models (MF, NCF, LightGCN, RecDCL, HCCF, HPCF) and three
+native modes (joint Shapley, uniform, attention), five seeds 42–46, 120 epochs.
+No additional search. Native LR is shared; each external uses its original
+validation-selected grid point. Attention is a native variant, not a claim of
+Shapley improvement. The run is not the full historical 22-arm campaign.
+
+Set the original source checkout (contains dyhucog/) or reconstruct the source
+from the bundled **49 verified files** plus the exact original training.py:
+
+```sh
+unzip confirmation/amazon_source_base.zip -d /tmp/amazon-v2-exact
+cp /path/to/original/training.py /tmp/amazon-v2-exact/dyhucog/native/training.py
+export DYHUCOG_AMAZON_SOURCE=/tmp/amazon-v2-exact
+python confirmation/amazon_campaign.py --source "$DYHUCOG_AMAZON_SOURCE" --verify-source
+```
+
+Do not launch if the source verification fails. Once verified:
+
+```sh
+modal run confirmation/amazon_modal.py --stage fit
+modal run confirmation/amazon_modal.py --stage aggregate
+```
+
+The launcher verifies all 50 files locally, checks the recovered receipts and
+frozen settings on the existing Stage C volume, and stores the targeted results
+in a new persistent directory; no writes to original validation records. One
+worker per seed, up to four A10s; resume the same command after interruption.
+Expected 5.8 A10 GPU hours including reserve, or 1.5–2.5 hours wall time.
+The original training.py remains a prerequisite; no GPU run has been performed.
+
+For both scripts, an identical run ID resumes completed fits. Do not run two
+launchers for the same run ID simultaneously. A new recipe requires a new ID.

@@ -1,0 +1,185 @@
+{
+  "source": {
+    "__init__.py": "90253419fb8c30dc62d6ef113f1657a4affe95e8fe2a29d34c93445081c5696f",
+    "baselines/__init__.py": "0fd7e283c2dce17e92f55a0d3a64e1676eb920944c8684d1a872ce0194fb5245",
+    "baselines/data.py": "7fa6e1e7ba8444dc833a12be8e30ad35b4917d665efa2425beb7d39821b977f4",
+    "baselines/graph.py": "12dbdc893686d9ad03ad7f126c211f5d27566548e365984f0940727798159236",
+    "baselines/metapath.py": "8204346db2d1ad24944d44082af1771b442fd5f31ed351f5b8faa77a4370eac3",
+    "baselines/models.py": "f5deadedbdfa156a96f0a1b4d7e546ccfa81a138ccd872a1c3a30ef1a384f1c0",
+    "data.py": "c29e8c3f35cd40509007efd77ee53924fbfe445f574756381313e600027d7d3d",
+    "epoch_checkpoint.py": "7c438e40049dff84cf432d087264e455816b993e9821880304c95491cf182c95",
+    "experiment.py": "b2c67d174372e4dd470ecee53202fea65409d0938f8026a020532d2cac7cecf5",
+    "experimental/cross_user_coalitions.py": "196ccbdc9b3dca104091d90c934cf4b8b1bae97d398d952676a29fb5d31c666a",
+    "experimental/cross_user_diagnostics.py": "21cfb653fef6342414c49205d278980753ef7f18de1153419e5fd3c2858d2128",
+    "experimental/cross_user_shapley.py": "94969e5d1b28ac786c31d00a5377c6cd107bb90449093fb1f4f5c91a0f872f46",
+    "experimental/cross_user_training.py": "b32a2c2a2e960220da69852414050190b4427ddd102b800145eb7ed790ba385f",
+    "experimental/cross_user_utility.py": "21238650caa72714a546a1b806041a408506c2f956f69c39ef3d430b44d2018e",
+    "native/__init__.py": "28d66504e49c13459d624807e2d27bec275875868a756f810201f10deef8f01d",
+    "native/ablations.py": "b28f16b3f4551e886626950a9dbf69e30c4c0ec41b5cd4d285447507b28b44db",
+    "native/attention.py": "9280c5564e7015faaf4d8195b576b14bacac8bbd6830402b4b3b73500ed56116",
+    "native/baselines.py": "25eb4d5bd4ca61cca3db92cfc3825b2e7ee088cb1c3cd1245b12197cf2d40ab4",
+    "native/catalogue.py": "79920b32d1bf81ddebcdc0790ba6df80c198611c3efd23d7d2301b663c878296",
+    "native/credit_kernel.py": "95515c99330ae5a8ae09ccf1de30f858c37b9052781a62ae41096260c0546c6b",
+    "native/diversity.py": "d25caa89c173e47745440086ac53bf225674259b4a7c6458b72ecaf3490e6b89",
+    "native/evaluate.py": "31978d8e15fb8041e2aaeac2d8d13175bbb3920b9b5dbfa134b0777d48efebfb",
+    "native/exact.py": "c75d3c16a3035563fbaf0d53636d2131fefa290f8b382d21990df33f8fe6508a",
+    "native/fast_rank.py": "a5ff51bf18df9a56ff9c459ba15d51c7a31050b885990e8c8e132610bd68dcba",
+    "native/genre_mf.py": "d82f7337d768519da77f2ca02f0c484f55ed4d958429936fc97c62aa7e634681",
+    "native/lightgcl_svd.py": "a483ec2b1ef4e908f659c1d5632e8a6c09e818ded1a02f1726510d843d419379",
+    "native/metrics.py": "d01d9f2b973e65ee259204b2e726cbdd38160ff8eddef852adaafed8eb862b86",
+    "native/params.py": "dfd7d3841fb3f54c362e99c24ee801a4cdfca9b0dfab4b9434291fba389c7a65",
+    "native/propagation.py": "4c0474d493c1b6116fe33e8f7c520c5c5c3de4a7aad544651e2ce5466990eebd",
+    "native/shapley.py": "c928ffd7b64c7e7e6803a19ce0a3599e1eb63c102ac04b0ad9baadad0ca6856a",
+    "native/training.py": "77b7fa9694b4fa99ed72e30b3b016c26dde0e3371bb49800d4817f9fdac54af2",
+    "paper_style.py": "0dc85edb8a28545b71e627dee8e89c937c1b8e2d57672522d537eeaba0a26876",
+    "positive_report.py": "0f7f7fae64164d523443d71b413fed5f2536fcc7ad79816313281902398888ef",
+    "ranking/__init__.py": "96027e3305025eaebc302b02b6640d19d7da252dbde9a8253287aae03783f089",
+    "ranking/complementarity.py": "531017608f4471b32993dc2d1a4375cdf3b943612350fb84c40f26c7f83d96c1",
+    "ranking/coverage.py": "3a29671f8975f1d8231263b975f0affe4a99c37e6d7fab8489b54e832fcc32bd",
+    "ranking/credit.py": "640d741ded84fa12c7b9f8363639a3092c099e255ff6ad2c5dc2177ab5e26332",
+    "ranking/evaluate.py": "82e8c237e1ec17c3cdd90ab858c459235eec38d3cd20c2327317823eb27662a1",
+    "ranking/exact.py": "4a1027923c76a80044681716d08e8c11779a2f5b2debfe0201351a94af029093",
+    "ranking/expanded.py": "d04b66711a2466148e7c29d056b024903f057c4024d3445ed8a181a166fd06d4",
+    "ranking/history.py": "200c2c59ff057a88ad11a2c2bc07fdcb8d5c1b50d17fb1d36ea89413c5b67e22",
+    "ranking/matching.py": "024151a8ec528ea1f2b5ed3b6aa57e3454a844aa152bec2f7627b817c40ef20d",
+    "ranking/pipeline.py": "713e04750b50af825f23da8e2060031ccfa2823f7f1af9f5638a1acd2a2a4093",
+    "ranking/repair.py": "a0cfe6609cf04cca375b1eee578661ec1f9b87754fd048e5784fe3f18c11ddae",
+    "ranking/residual.py": "48595cf13539ac647c3b5b45a681d80903bb67b4cb5b8fc12828160046773666",
+    "ranking/retrieval.py": "e98947266468b782574c08790c86f7ef9f9568af0730296a89fbd5a8c080850c",
+    "report.py": "4d0140bd856477ef77efa0e3fc70806304c79e795716f0f6ac545cd3a0de5fe9",
+    "reproduce.py": "5ed82b897ff9771e6607e4ff1c5ba6918e45191ea1deb74682c5f3bea6da844f",
+    "reuse.py": "a9378c6ab79e705426281d8cf6406b87c12b383b0d1511ddbb147c5d3618a09c",
+    "reviewer_report.py": "13804d41678fcd3ba36b45f14627400d9eed9abde119af4985fb36934658c17d"
+  },
+  "protocol_lock": {
+    "name": "HCCF supplied Amazon-Book 70/10/20 (no timestamps)",
+    "archive_sha256": "4eef98de29004f373ffa9d1ea352816505c90b81c7b9390529e884413643b78e",
+    "payload_sha256": {
+      "trnMat.pkl": "1edd2a596f6990d251e0872dd3217f74ee9ecdfd1636fba516e40c8d892b99be",
+      "valMat.pkl": "02d479710d69b8d2c09594889b73f91515efd8cae72d7c641cc0985f1ec8b344",
+      "tstMat.pkl": "8d6166faec027053cf1b086145d5b32a9d755d07a420e91fe4df19be47e37e84"
+    },
+    "reference_split": "98a0e0c678943659b9c132e55a4c1e2bfc12871526bdb7f81c21223bea47c3de",
+    "tuning_split": "98a0e0c678943659b9c132e55a4c1e2bfc12871526bdb7f81c21223bea47c3de",
+    "reference_counts": [
+      78578,
+      77801,
+      2240156,
+      320023,
+      640045,
+      77259
+    ]
+  },
+  "frozen": {
+    "native_lr": 0.0005,
+    "baselines": {
+      "mf": {
+        "learning_rate": 0.003,
+        "regularization": 0.001
+      },
+      "ncf": {
+        "learning_rate": 0.003,
+        "regularization": 0.0001
+      },
+      "lightgcn": {
+        "learning_rate": 0.003,
+        "regularization": 0.001
+      },
+      "sgl": {
+        "learning_rate": 0.003,
+        "regularization": 0.0001,
+        "contrast_weight": 0.01
+      },
+      "simgcl": {
+        "learning_rate": 0.003,
+        "regularization": 0.0001,
+        "contrast_weight": 0.01
+      },
+      "lightgcl": {
+        "learning_rate": 0.003,
+        "regularization": 0.0001,
+        "contrast_weight": 0.01
+      },
+      "hpcf": {
+        "learning_rate": 0.002,
+        "regularization": 0.001
+      },
+      "recdcl": {
+        "learning_rate": 0.003,
+        "regularization": 0.0001,
+        "contrast_weight": 0.01
+      },
+      "hccf": {
+        "learning_rate": 0.003,
+        "regularization": 0.0001,
+        "contrast_weight": 0.01
+      }
+    },
+    "tuning_seed": 2024,
+    "tuning_epochs": 40,
+    "selection": "validation NDCG@20; uniform chooses shared native LR"
+  },
+  "config": {
+    "seed": 45,
+    "epochs": 120,
+    "batch_size": 256,
+    "users_per_epoch": 10000,
+    "samples_per_user": 40,
+    "embedding_size": 32,
+    "hyperedges": 128,
+    "propagation_layers": 2,
+    "hypergraph_steps": 3,
+    "learning_rate": 0.001,
+    "decay": 0.96,
+    "regularization": 0.01,
+    "keep_probability": 0.5,
+    "leaky_slope": 0.5
+  },
+  "refresh_config": {
+    "every_epochs": 20,
+    "episode_users": null,
+    "full_history": true,
+    "permutations": 50,
+    "ema": 0.5,
+    "clip": 1.0,
+    "weight_spread": 0.4,
+    "loss_weighting": true,
+    "diversity": 0.1,
+    "context": 0.1,
+    "stability_sample_users": 256,
+    "credit_workers": 4
+  },
+  "diagnostic_summary_sha256": "48dfbe0c896b04c0e9f263977353f46a6847a722c27353c6bb8f4da38a64ee08",
+  "validation_summary_sha256": "e38435932d654f020cb99b94f187992e9fae6dead2d26115ae4c1fedfad8efe4",
+  "environment": {
+    "python": "3.11.18",
+    "tensorflow": "2.18.0",
+    "numpy": "1.26.4",
+    "scipy": "1.15.3",
+    "gpu": [
+      "NVIDIA A10"
+    ],
+    "tensorflow_build": {
+      "cpu_compiler": "/usr/lib/llvm-18/bin/clang",
+      "cuda_compute_capabilities": "['sm_60', 'sm_70', 'sm_80', 'sm_89', 'compute_90']",
+      "cuda_version": "12.5.1",
+      "cudnn_version": "9",
+      "is_cuda_build": "True",
+      "is_rocm_build": "False",
+      "is_tensorrt_build": "False"
+    },
+    "packages": {
+      "psutil": "7.0.0",
+      "threadpoolctl": "3.6.0",
+      "libarchive-c": "5.3"
+    },
+    "credit_compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+    "lightgcl_svd_backend": "isolated_arpack",
+    "gate_solver": "isolated_lbfgsb"
+  },
+  "stage_c_matched_controls": {
+    "shuffle": "Original V4 target permuted within user before EMA; matched on same snapshot, not realized dose",
+    "banzhaf": "Exact full-coalition Banzhaf on identical game and mapping",
+    "frozen": "Epoch-zero uniform-readout item factors; fixed phase-specific MC draws; original rotating support and EMA"
+  }
+}
