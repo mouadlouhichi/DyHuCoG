@@ -39,8 +39,8 @@ def verify_receipts(root):
     require(forecast["within_budget"],"Original campaign budget guard failed")
     return forecast
 
-def specification():
-    return dict(scope="Targeted original six external baselines and three native weight sources; fixed before final evaluation",lock_sha256=digest(HERE/"amazon_lock.json"),runner_sha256=digest(__file__),seed=list(SEEDS),arms=list(ARMS),epochs=120,metric_split="test",frozen=LOCK["frozen"],protocol_lock=LOCK["protocol_lock"],selection="No new tuning; shared uniform-selected native learning rate")
+def specification(gpu_type="A10"):
+    return dict(scope="Targeted original six external baselines and three native weight sources; fixed before final evaluation",lock_sha256=digest(HERE/"amazon_lock.json"),runner_sha256=digest(__file__),gpu_type=gpu_type,seed=list(SEEDS),arms=list(ARMS),epochs=120,metric_split="test",frozen=LOCK["frozen"],protocol_lock=LOCK["protocol_lock"],selection="No new tuning; shared uniform-selected native learning rate")
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -48,16 +48,23 @@ def main():
     p.add_argument("--receipts",type=Path)
     p.add_argument("--data",type=Path)
     p.add_argument("--output",type=Path)
+    p.add_argument("--gpu",choices=("A10","L4"),default="A10")
     g=p.add_mutually_exclusive_group(required=True)
     g.add_argument("--verify-source",action="store_true")
+    g.add_argument("--verify-inputs",action="store_true")
     g.add_argument("--seed",choices=SEEDS,type=int)
     g.add_argument("--aggregate",action="store_true")
     a=p.parse_args();source=verify_source(a.source)
     print("Exact original source verified (50 files).",flush=True)
     if a.verify_source:return
-    require(a.receipts is not None and a.output is not None,"Specify receipts and output")
+    require(a.receipts is not None,"Specify archived receipts")
     forecast=verify_receipts(a.receipts)
-    spec=specification()
+    if not a.aggregate:
+        require(a.data is not None and digest(a.data)==LOCK["protocol_lock"]["archive_sha256"],"Pinned Amazon archive mismatch")
+    if a.verify_inputs:
+        print("Source, all validation receipts and pinned archive verified.",flush=True);return
+    require(a.output is not None,"Specify output directory")
+    spec=specification(a.gpu)
     a.output.mkdir(parents=True,exist_ok=True)
     sys.path.insert(0,str(source.parent))
     from dyhucog.experiment import tr,ec,expected_ledger,reviewer_data,EncoderConfig,evaluate,ResourceMeter,paired
@@ -67,7 +74,8 @@ def main():
         summaries=[];times=[]
         for seed in SEEDS:
             folder=a.output/str(seed)
-            require(read(folder/"declaration.json")["spec"]==spec,"Seed declaration mismatch")
+            decl=read(folder/"declaration.json")
+            require(decl["spec"]==spec and decl["environment"]["gpu_type"]==a.gpu,"Seed declaration/GPU mismatch")
             ledger=read(folder/"ledger.json")
             done=read(folder/"completed.json")
             require(set(done)==set(ARMS),"Incomplete seed")
@@ -99,9 +107,11 @@ def main():
     tf.config.threading.set_intra_op_parallelism_threads(4)
     tf.config.threading.set_inter_op_parallelism_threads(1)
     gpu=tf.config.list_physical_devices("GPU")
-    require(len(gpu)==1 and "A10" in tf.config.experimental.get_device_details(gpu[0]).get("device_name",""),"One A10 required")
+    require(len(gpu)==1,"Exactly one GPU required")
+    device_name=tf.config.experimental.get_device_details(gpu[0]).get("device_name","")
+    require(a.gpu in device_name.split(),"Expected one NVIDIA "+a.gpu+", got "+device_name)
     tf.config.experimental.set_memory_growth(gpu[0],True)
-    env=dict(python=platform.python_version(),tf=tf.__version__,numpy=np.__version__,scipy=scipy.__version__,gpu="A10",gate=os.environ.get("DYHUCOG_GATE_SOLVER"),svd=os.environ.get("DYHUCOG_LIGHTGCL_SVD"))
+    env=dict(python=platform.python_version(),tf=tf.__version__,numpy=np.__version__,scipy=scipy.__version__,gpu=device_name,gpu_type=a.gpu,gate=os.environ.get("DYHUCOG_GATE_SOLVER"),svd=os.environ.get("DYHUCOG_LIGHTGCL_SVD"))
     require((env["tf"],env["numpy"],env["scipy"],env["gate"],env["svd"])==("2.18.0","1.26.4","1.15.3","isolated_lbfgsb","isolated_arpack"),"Runtime package/backend mismatch")
     train,val,test,ctx,protocol=reviewer_data(a.data,"amazon","campaign")
     require(protocol==LOCK["protocol_lock"],"Dataset identity mismatch")

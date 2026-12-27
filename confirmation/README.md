@@ -67,3 +67,63 @@ The original training.py remains a prerequisite; no GPU run has been performed.
 
 For both scripts, an identical run ID resumes completed fits. Do not run two
 launchers for the same run ID simultaneously. A new recipe requires a new ID.
+
+### L4 or Lightning Studio
+
+The final comparison may use A10 or L4. Choose the same GPU type for all 45
+fits. Validation receipts remain the original A10 measurements; runtime
+comparisons with them must identify the hardware difference. The new run
+specification records the requested GPU type and each fit records its actual
+device. The default Modal run identifier now includes the GPU type and v2:
+do not switch an already-started v1 run to this runner.
+
+On Modal, after source reconstruction:
+
+```sh
+export DYHUCOG_AMAZON_GPU=L4
+modal run confirmation/amazon_modal.py --stage fit --seed 42
+modal run confirmation/amazon_modal.py --stage fit
+modal run confirmation/amazon_modal.py --stage aggregate
+```
+
+For Lightning, transfer only the existing Amazon validation evidence ZIP
+(original unmodified receipts), the exact training.py and the pinned
+amazon.rar (14.6 MiB). On your Mac, download the dataset if needed:
+
+```sh
+modal volume get dyhucog-stage-c-preflight-v1 /archives/amazon.rar ./amazon.rar
+```
+
+In the Lightning Studio terminal, check `nvidia-smi`, use a Python 3.11
+environment with g++ and libarchive available, install:
+
+```sh
+python -m pip install 'tensorflow[and-cuda]==2.18.0' numpy==1.26.4 scipy==1.15.3 libarchive-c==5.3 pandas==2.2.3 threadpoolctl==3.6.0 psutil==7.0.0
+```
+
+From the repository root with the three transferred files available there:
+
+```sh
+unzip -o confirmation/amazon_source_base.zip -d ./amazon-v2-exact
+cp amazon-v2-training.py ./amazon-v2-exact/dyhucog/native/training.py
+unzip -o amazon-stage-c-v2-evidence.zip -d ./amazon-receipts
+export DYHUCOG_GATE_SOLVER=isolated_lbfgsb DYHUCOG_LIGHTGCL_SVD=isolated_arpack
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+python confirmation/amazon_campaign.py --source ./amazon-v2-exact --receipts ./amazon-receipts/amazon-stage-c-v2-recovered/amazon --data ./amazon.rar --gpu L4 --verify-inputs
+```
+
+Then run one seed first on the L4 Studio, using a persistent output directory:
+
+```sh
+for seed in 42 43 44 45 46; do
+  python -u confirmation/amazon_campaign.py --source ./amazon-v2-exact --receipts ./amazon-receipts/amazon-stage-c-v2-recovered/amazon --data ./amazon.rar --output ./amazon-targeted-v2-l4 --gpu L4 --seed "$seed" || break
+done
+python confirmation/amazon_campaign.py --source ./amazon-v2-exact --receipts ./amazon-receipts/amazon-stage-c-v2-recovered/amazon --output ./amazon-targeted-v2-l4 --gpu L4 --aggregate
+```
+
+Repeat the loop to resume; completed arms are reused. Parallel workers may
+run distinct seeds using the same shared persistent output directory, but
+never two workers for the same seed. If outputs are on different machines,
+copy the completed seed directories into the same run directory for aggregation.
+Expected L4 time is an unprofiled estimate of 5–8 GPU hours, or 2–3 hours with
+four workers. The GPU execution must be checked on the first seed.

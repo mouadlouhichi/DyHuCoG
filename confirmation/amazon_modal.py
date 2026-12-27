@@ -15,12 +15,15 @@ IMAGE=(modal.Image.debian_slim(python_version="3.11")
        .add_local_dir(SOURCE,remote_path=str(REMOTE/"dyhucog"),ignore=["**/__pycache__/**","**/*.pyc"])
        .add_local_dir(HERE,remote_path=str(REMOTE/"confirmation"),ignore=["**/__pycache__/**","**/*.pyc","*.zip"]))
 SEEDS=(42,43,44,45,46)
-@APP.function(image=IMAGE,gpu="A10",cpu=4,memory=32768,timeout=14400,max_containers=4,volumes={"/data":VOLUME})
+GPU=os.environ.get("DYHUCOG_AMAZON_GPU","A10").upper()
+if GPU not in ("A10","L4"):raise ValueError("Choose A10 or L4")
+IMAGE=IMAGE.env({"DYHUCOG_AMAZON_GPU":GPU})
+@APP.function(image=IMAGE,gpu=GPU,cpu=4,memory=32768,timeout=14400,max_containers=4,volumes={"/data":VOLUME})
 def worker(run_id:str,seed:int):
     if not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}",run_id):raise ValueError("Invalid run ID")
     root=Path("/data/profiles/6a5f79cc934bf019/stage-c-v2/amazon")
     out=Path("/data/confirmation")/run_id
-    args=[sys.executable,"-u",str(REMOTE/"confirmation/amazon_campaign.py"),"--source",str(REMOTE),"--receipts",str(root),"--data","/data/archives/amazon.rar","--output",str(out)]
+    args=[sys.executable,"-u",str(REMOTE/"confirmation/amazon_campaign.py"),"--source",str(REMOTE),"--receipts",str(root),"--data","/data/archives/amazon.rar","--output",str(out),"--gpu",GPU]
     args+=(["--aggregate"] if seed==0 else ["--seed",str(seed)])
     env=dict(os.environ,DYHUCOG_GATE_SOLVER="isolated_lbfgsb",DYHUCOG_LIGHTGCL_SVD="isolated_arpack",OMP_NUM_THREADS="4",OPENBLAS_NUM_THREADS="1",MKL_NUM_THREADS="1")
     child=subprocess.Popen(args,env=env)
@@ -34,7 +37,8 @@ def worker(run_id:str,seed:int):
     if seed==0:return (out/"summary.json").read_text()
 
 @APP.local_entrypoint()
-def main(stage:str="fit",run_id:str="amazon-targeted-v1",seed:int=0,output:str="amazon_targeted_final.json"):
+def main(stage:str="fit",run_id:str="",seed:int=0,output:str="amazon_targeted_final.json"):
+    run_id=run_id or f"amazon-targeted-v2-{GPU.lower()}"
     if stage=="fit":
         if seed:
             if seed not in SEEDS:raise ValueError("Seed 42–46 required")
